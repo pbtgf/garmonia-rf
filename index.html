@@ -77,6 +77,16 @@
         .btn:hover { background-color: #b8924a; transform: translateY(-2px); }
         .btn-outline { background: transparent; border: 1.5px solid var(--color-white); color: var(--color-white); }
         .btn-outline:hover { background: var(--color-white); color: var(--color-dark); }
+        
+        .btn-load-more {
+            background: var(--color-white);
+            color: var(--color-primary);
+            border: 2px solid var(--color-primary);
+            margin: 40px auto 0;
+            display: block;
+            font-weight: 600;
+        }
+        .btn-load-more:hover { background: var(--color-primary); color: var(--color-white); }
 
         /* Заглушки для фото */
         .photo-placeholder {
@@ -91,13 +101,15 @@
             width: 100%;
             height: 100%;
             min-height: 200px;
+            cursor: pointer;
         }
         .photo-placeholder::after {
             content: "📷 Место для фото\A (images/...)";
             white-space: pre;
             font-weight: 500;
         }
-        .photo-placeholder img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 2; }
+        .photo-placeholder img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 2; transition: transform 0.3s ease; }
+        .photo-placeholder:hover img { transform: scale(1.02); }
 
         /* ---------- УМНАЯ ШАПКА ---------- */
         .header {
@@ -121,16 +133,20 @@
         .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 8px; }
         .burger span { display: block; width: 26px; height: 2px; background: var(--color-white); border-radius: 2px; transition: var(--transition); }
 
-        /* ---------- HERO ---------- */
+        /* ---------- HERO (ИСПРАВЛЕН ФОН ДЛЯ МОБИЛЬНЫХ) ---------- */
         .hero {
-            position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            position: relative; 
+            min-height: 100vh; 
+            min-height: 100svh; /* Исправляет баг с белой полосой на мобильных */
+            display: flex; align-items: center; justify-content: center;
             text-align: center; color: var(--color-white);
             background-image: url('images/hero-bg.jpg');
-            background-size: cover; background-position: center; background-attachment: fixed;
-            background-color: #2c3e30;
+            background-size: cover; background-position: center; 
+            background-color: #2c3e30; /* Зеленый цвет, если фото не загрузилось */
+            padding-top: 80px; /* Отступ под шапку */
         }
         .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 30, 24, 0.5) 0%, rgba(20, 30, 24, 0.8) 100%); }
-        .hero-content { position: relative; z-index: 2; max-width: 860px; padding: 0 24px; margin-top: 60px; }
+        .hero-content { position: relative; z-index: 2; max-width: 860px; padding: 0 24px; }
         .hero-badge { display: inline-block; padding: 6px 18px; background: rgba(200, 164, 92, 0.2); border: 1px solid rgba(200, 164, 92, 0.5); border-radius: 50px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 24px; color: var(--color-accent); }
         .hero-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 700; line-height: 1.15; margin-bottom: 20px; }
         .hero-text { font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(255, 255, 255, 0.85); max-width: 600px; margin: 0 auto 36px; }
@@ -204,7 +220,7 @@
         .infra-icon { color: var(--color-primary); font-size: 1.4rem; line-height: 1; }
         .infra-text { font-size: 0.95rem; color: var(--color-text); font-weight: 500; }
 
-        /* ---------- ПРОЕКТЫ (КАРУСЕЛЬ В КАЖДОЙ КАРТОЧКЕ) ---------- */
+        /* ---------- ПРОЕКТЫ ---------- */
         .houses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
         .house-card { background: var(--color-white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform var(--transition); display: flex; flex-direction: column; }
         .house-card:hover { transform: translateY(-6px); }
@@ -229,10 +245,35 @@
         .house-body h3 { font-size: 1.2rem; font-weight: 600; color: var(--color-dark); margin-bottom: 8px; }
         .house-body p { font-size: 0.9rem; color: var(--color-text-light); line-height: 1.6; }
 
+        /* Скрытые проекты */
+        #extra-projects {
+            display: none;
+            margin-top: 28px;
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
         /* ---------- ПЛАН ПОСЕЛКА ---------- */
         .plan-section { padding-top: 0; }
         .plan-image-wrapper { width: 100%; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); position: relative; }
-        .plan-image-wrapper .photo-placeholder { aspect-ratio: 16 / 9; min-height: 400px; }
+        
+        /* ---------- МОДАЛЬНОЕ ОКНО (ПОЛНОЭКРАННОЕ ФОТО) ---------- */
+        .modal {
+            display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal.show { display: flex; opacity: 1; }
+        .modal-content {
+            max-width: 95%; max-height: 95%; object-fit: contain; border-radius: 4px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease;
+        }
+        .modal.show .modal-content { transform: scale(1); }
+        .close-modal {
+            position: absolute; top: 20px; right: 30px; color: white; font-size: 40px;
+            font-weight: bold; cursor: pointer; transition: color 0.3s; z-index: 10000;
+        }
+        .close-modal:hover { color: var(--color-accent); }
 
         /* ---------- КОНТАКТЫ / ФОРМА ---------- */
         .contacts-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
@@ -289,21 +330,26 @@
         /* ---------- АДАПТИВ ---------- */
         @media (max-width: 992px) {
             .about-grid, .contacts-wrapper, .promo-grid { grid-template-columns: 1fr; }
-            .carousel-slide { height: 300px; }
+            .carousel-slide { height: 350px; }
+            .section { padding: 72px 0; }
         }
+        
         @media (max-width: 768px) {
             .nav-list, .header-contacts { display: none; }
             .burger { display: flex; }
-            .section { padding: 64px 0; }
+            .section { padding: 56px 0; }
             .form-card { padding: 28px 20px; }
-            .hero { min-height: 80vh; }
             .infra-list { grid-template-columns: 1fr; }
-            .plan-image-wrapper .photo-placeholder { min-height: 250px; }
+            .carousel-slide { height: 250px; }
+            .hero-actions { flex-direction: column; width: 100%; }
+            .hero-actions .btn { width: 100%; }
+            .modal-content { max-width: 100%; max-height: 80%; }
         }
 
         .nav-list.active {
             display: flex; flex-direction: column; position: absolute; top: 80px; left: 0; right: 0;
             background: rgba(26, 31, 28, 0.97); padding: 24px; gap: 20px;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.2);
         }
     </style>
 </head>
@@ -363,7 +409,6 @@
             <h2 class="section-title" style="text-align: center; margin-bottom: 48px;">Акции</h2>
             
             <div class="promo-grid">
-                
                 <div class="promo-card tilda">
                     <div class="promo-media" id="promo-carousel">
                         <div class="promo-carousel-track">
@@ -375,7 +420,6 @@
                         <button class="carousel-btn next" onclick="movePromoCarousel(1)">&#10095;</button>
                     </div>
                     <div class="promo-card-body">
-                        <h3>!!! АКЦИЯ !!!</h3>
                         <p><strong>Лучшее предложение в этом году !!!!!</strong></p>
                         <p>Дом 122 м2 на участке 10 соток напротив Бурашевской школы.</p>
                         <p>Успей купить!!!</p>
@@ -400,7 +444,6 @@
                         <p style="margin-top: 12px; color: var(--color-danger); font-weight: 600; font-size: 0.9rem;">⚠️ 14 декабря — крайний срок заключения сделки!</p>
                     </div>
                 </div>
-
             </div>
         </div>
     </section>
@@ -474,6 +517,7 @@
             <h2 class="section-title">Проекты домов</h2>
             <p class="section-subtitle">Одноэтажные и двухэтажные дома из качественных всесезонных материалов.</p>
             
+            <!-- Основные проекты -->
             <div class="houses-grid">
                 <article class="house-card">
                     <div class="house-carousel">
@@ -520,18 +564,69 @@
                     </div>
                 </article>
             </div>
+
+            <!-- Скрытые проекты (появляются по кнопке) -->
+            <div id="extra-projects" class="houses-grid">
+                <!-- Проект 4 -->
+                <article class="house-card">
+                    <div class="house-carousel">
+                        <div class="house-track">
+                            <div class="house-slide photo-placeholder"><img src="images/house-150-1.jpg" alt="Проект 150 м² - фото 1" onerror="this.style.display='none'"></div>
+                            <div class="house-slide photo-placeholder"><img src="images/house-150-2.jpg" alt="Проект 150 м² - фото 2" onerror="this.style.display='none'"></div>
+                        </div>
+                        <button class="house-btn prev">&#10094;</button>
+                        <button class="house-btn next">&#10095;</button>
+                    </div>
+                    <div class="house-body">
+                        <h3>Проект 150 м²</h3>
+                        <p>Двухэтажный дом с балконом. Просторная гостиная, 4 спальни.</p>
+                    </div>
+                </article>
+                <!-- Проект 5 -->
+                <article class="house-card">
+                    <div class="house-carousel">
+                        <div class="house-track">
+                            <div class="house-slide photo-placeholder"><img src="images/house-95-1.jpg" alt="Проект 95 м² - фото 1" onerror="this.style.display='none'"></div>
+                            <div class="house-slide photo-placeholder"><img src="images/house-95-2.jpg" alt="Проект 95 м² - фото 2" onerror="this.style.display='none'"></div>
+                        </div>
+                        <button class="house-btn prev">&#10094;</button>
+                        <button class="house-btn next">&#10095;</button>
+                    </div>
+                    <div class="house-body">
+                        <h3>Проект 95 м²</h3>
+                        <p>Одноэтажный дом с гаражом. 3 спальни, 2 санузла, большая терраса.</p>
+                    </div>
+                </article>
+            </div>
+
+            <!-- Кнопка показать еще -->
+            <button id="showMoreBtn" class="btn btn-load-more">Показать еще проекты</button>
         </div>
     </section>
 
-    <!-- ========== ПЛАН ПОСЕЛКА ========== -->
+    <!-- ========== ПЛАН ПОСЕЛКА (КАРУСЕЛЬ С 3 ФОТО И ПОЛНОЭКРАННЫМ РЕЖИМОМ) ========== -->
     <section class="section plan-section" id="plan">
         <div class="container">
             <h2 class="section-title" style="text-align: center; margin-bottom: 40px;">План поселка</h2>
-            <div class="plan-image-wrapper">
-                <div class="photo-placeholder">
-                    <img src="images/plan.jpg" alt="Генеральный план поселка" onerror="this.style.display='none'">
+            
+            <div class="carousel-wrapper" id="carousel-plan">
+                <div class="carousel-track">
+                    <!-- Клик по картинке открывает модальное окно (onclick="openModal(this.src)") -->
+                    <div class="carousel-slide photo-placeholder">
+                        <img src="images/plan-1.jpg" alt="Генеральный план 1" onclick="openModal(this.src)" onerror="this.style.display='none'">
+                    </div>
+                    <div class="carousel-slide photo-placeholder">
+                        <img src="images/plan-2.jpg" alt="Генеральный план 2" onclick="openModal(this.src)" onerror="this.style.display='none'">
+                    </div>
+                    <div class="carousel-slide photo-placeholder">
+                        <img src="images/plan-3.jpg" alt="Генеральный план 3" onclick="openModal(this.src)" onerror="this.style.display='none'">
+                    </div>
                 </div>
+                <button class="carousel-btn prev">&#10094;</button>
+                <button class="carousel-btn next">&#10095;</button>
+                <div class="carousel-dots"></div>
             </div>
+            <p style="text-align: center; color: var(--color-text-light); margin-top: 16px; font-size: 0.9rem;">Нажмите на фото, чтобы увеличить</p>
         </div>
     </section>
 
@@ -559,14 +654,12 @@
                     <h3>Записаться на экскурсию</h3>
                     <p>Заполните форму, и мы свяжемся с вами.</p>
 
-                    <!-- ВАШ EMAIL УЖЕ ВСТАВЛЕН СЮДА -->
                     <form id="contactForm" action="https://formsubmit.co/89581933323k25@gmail.com" method="POST">
                         <input type="hidden" name="_subject" value="Новая заявка с сайта Гармония">
                         <input type="hidden" name="_captcha" value="false">
                         <input type="hidden" name="_template" value="table">
                         <input type="text" name="_honey" style="display:none">
                         
-                        <!-- ЗАМЕНИТЕ ССЫЛКУ НИЖЕ НА РЕАЛЬНЫЙ АДРЕС ВАШЕЙ СТРАНИЦЫ НА GITHUB -->
                         <input type="hidden" name="_url" value="https://pbgtf.github.io/ваша-страница.html">
 
                         <div class="form-group">
@@ -615,9 +708,16 @@
         </div>
     </footer>
 
+    <!-- Кнопка наверх -->
     <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Наверх">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
     </button>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ПОЛНОЭКРАННОГО ПРОСМОТРА -->
+    <div id="imageModal" class="modal">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
 
     <script>
         // --- Мобильное меню ---
@@ -668,7 +768,21 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // --- Отправка формы (ИСПРАВЛЕННЫЙ КОД) ---
+        // --- Показать еще проекты ---
+        const showMoreBtn = document.getElementById('showMoreBtn');
+        const extraProjects = document.getElementById('extra-projects');
+
+        showMoreBtn.addEventListener('click', () => {
+            if (extraProjects.style.display === 'grid') {
+                extraProjects.style.display = 'none';
+                showMoreBtn.textContent = 'Показать еще проекты';
+            } else {
+                extraProjects.style.display = 'grid';
+                showMoreBtn.textContent = 'Скрыть проекты';
+            }
+        });
+
+        // --- Отправка формы ---
         const form = document.getElementById('contactForm');
         const submitBtn = document.getElementById('submitBtn');
         const formSuccess = document.getElementById('formSuccess');
@@ -684,14 +798,12 @@
                     method: 'POST',
                     body: formData,
                     headers: { 'Accept': 'application/json' },
-                    referrerPolicy: 'origin' // Важное исправление для браузеров
+                    referrerPolicy: 'origin'
                 });
 
-                // Получаем ответ от FormSubmit для отладки
                 const result = await response.json();
                 console.log('Ответ от FormSubmit:', result);
 
-                // FormSubmit возвращает строку "true" при успехе
                 if (response.ok && result.success === "true") {
                     form.style.display = 'none';
                     formSuccess.classList.add('show');
@@ -752,8 +864,10 @@
                 updateSlide();
             }
 
-            nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
-            prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
+            if (nextBtn && prevBtn) {
+                nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
+                prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
+            }
 
             function startInterval() { interval = setInterval(nextSlide, 5000); }
             function resetInterval() { clearInterval(interval); startInterval(); }
@@ -766,13 +880,14 @@
 
         initCarousel('carousel-about');
         initCarousel('carousel-infra');
+        initCarousel('carousel-plan'); // Инициализация карусели плана
 
         // --- Мини-карусель для акции ---
         let promoIndex = 0;
         const promoSlides = document.querySelectorAll('#promo-carousel .promo-carousel-slide');
         const promoTrack = document.querySelector('#promo-carousel .promo-carousel-track');
 
-        function movePromoCarousel(direction) {
+        window.movePromoCarousel = function(direction) {
             promoIndex = (promoIndex + direction + promoSlides.length) % promoSlides.length;
             promoTrack.style.transform = `translateX(-${promoIndex * 100}%)`;
         }
@@ -800,6 +915,31 @@
                 index = (index - 1 + slidesCount) % slidesCount;
                 updateHouseSlide();
             });
+        });
+
+        // --- Модальное окно для плана поселка ---
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        const closeModal = document.querySelector('.close-modal');
+
+        window.openModal = function(imageSrc) {
+            // Проверяем, что картинка не является заглушкой
+            if (imageSrc && !imageSrc.includes('undefined')) {
+                modal.classList.add('show');
+                modalImg.src = imageSrc;
+            }
+        }
+
+        // Закрытие по крестику
+        closeModal.addEventListener('click', () => {
+            modal.classList.remove('show');
+        });
+
+        // Закрытие по клику вне картинки
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                modal.classList.remove('show');
+            }
         });
     </script>
 </body>
