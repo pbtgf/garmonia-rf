@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>КП «Гармония» — коттеджный посёлок в Бурашево</title>
+    <meta name="description" content="Современный загородный посёлок закрытого типа в 10 минутах от Твери. Дома и участки с подрядом. Льготная ипотека 6%.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* ---------- СБРОС И БАЗОВЫЕ СТИЛИ ---------- */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --color-primary: #2c5e3a;
+            --color-primary-light: #3d7a4f;
+            --color-accent: #c8a45c;
+            --color-danger: #d32f2f;
+            --color-dark: #1a1f1c;
+            --color-text: #2e332f;
+            --color-text-light: #6b726c;
+            --color-bg: #f7f5f2;
+            --color-white: #ffffff;
+            --radius: 16px;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            --transition: 0.3s ease;
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: var(--color-text);
+            background-color: var(--color-bg);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        img { display: block; max-width: 100%; height: auto; }
+        a { color: inherit; text-decoration: none; }
+        ul { list-style: none; }
+
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .section { padding: 96px 0; }
+        .bg-white { background-color: var(--color-white); }
+
+        .section-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(2rem, 4vw, 2.8rem);
+            font-weight: 700;
+            color: var(--color-dark);
+            margin-bottom: 16px;
+            line-height: 1.2;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--color-text-light);
+            max-width: 640px;
+            margin-bottom: 48px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 14px 36px;
+            background-color: var(--color-accent);
+            color: var(--color-dark);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background var(--transition), transform var(--transition);
+            text-align: center;
+        }
+        .btn:hover { background-color: #b8924a; transform: translateY(-2px); }
+        .btn-outline { background: transparent; border: 1.5px solid var(--color-white); color: var(--color-white); }
+        .btn-outline:hover { background: var(--color-white); color: var(--color-dark); }
+
+        /* Заглушки для фото */
+        .photo-placeholder {
+            background-color: #e8e6e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #8a8781;
+            font-size: 0.9rem;
+            text-align: center;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 200px;
+        }
+        .photo-placeholder::after {
+            content: "📷 Место для фото\A (images/...)";
+            white-space: pre;
+            font-weight: 500;
+        }
+        .photo-placeholder img { width: 100%; height: 100%; object-fit: cover; position: relative; z-index: 2; }
+
+        /* ---------- УМНАЯ ШАПКА ---------- */
+        .header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(26, 31, 28, 0.95);
+            backdrop-filter: blur(12px);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .header.header-hidden { transform: translateY(-100%); }
+        .header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+        .logo img { height: 52px; width: auto; }
+        .nav-list { display: flex; gap: 36px; }
+        .nav-link { color: rgba(255, 255, 255, 0.9); font-size: 0.9rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; transition: color var(--transition); }
+        .nav-link:hover { color: var(--color-accent); }
+        .header-contacts { display: flex; align-items: center; gap: 24px; }
+        .header-phone { color: var(--color-white); font-weight: 600; font-size: 0.95rem; }
+        .header-phone a:hover { color: var(--color-accent); }
+        .social-link svg { width: 28px; height: 28px; fill: var(--color-white); transition: fill var(--transition); }
+        .social-link:hover svg { fill: var(--color-accent); }
+        .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 8px; }
+        .burger span { display: block; width: 26px; height: 2px; background: var(--color-white); border-radius: 2px; transition: var(--transition); }
+
+        /* ---------- HERO ---------- */
+        .hero {
+            position: relative; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; color: var(--color-white);
+            background-image: url('images/hero-bg.jpg');
+            background-size: cover; background-position: center; background-attachment: fixed;
+            background-color: #2c3e30;
+        }
+        .hero::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 30, 24, 0.5) 0%, rgba(20, 30, 24, 0.8) 100%); }
+        .hero-content { position: relative; z-index: 2; max-width: 860px; padding: 0 24px; margin-top: 60px; }
+        .hero-badge { display: inline-block; padding: 6px 18px; background: rgba(200, 164, 92, 0.2); border: 1px solid rgba(200, 164, 92, 0.5); border-radius: 50px; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 24px; color: var(--color-accent); }
+        .hero-title { font-family: 'Playfair Display', Georgia, serif; font-size: clamp(2.4rem, 5.5vw, 4rem); font-weight: 700; line-height: 1.15; margin-bottom: 20px; }
+        .hero-text { font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(255, 255, 255, 0.85); max-width: 600px; margin: 0 auto 36px; }
+        .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+
+        /* ---------- СЕКЦИЯ АКЦИЙ ---------- */
+        .promo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+        .promo-card {
+            background: var(--color-white); border-radius: var(--radius); overflow: hidden;
+            box-shadow: var(--shadow); display: flex; flex-direction: column;
+            transition: transform var(--transition);
+        }
+        .promo-card:hover { transform: translateY(-5px); }
+        
+        /* Одинаковая высота фото для акций */
+        .promo-media {
+            position: relative; height: 220px; width: 100%; background: #e8e6e1; overflow: hidden;
+        }
+        .promo-carousel-track { display: flex; transition: transform 0.4s ease; height: 100%; }
+        .promo-carousel-slide { min-width: 100%; height: 100%; }
+        .mortgage-img { width: 100%; height: 100%; }
+        
+        .promo-card-body { padding: 32px; display: flex; flex-direction: column; flex-grow: 1; }
+        
+        .promo-card.tilda { border-top: 4px solid var(--color-danger); text-align: center; }
+        .promo-card.tilda h3 { color: var(--color-danger); font-size: 2rem; margin-bottom: 12px; font-weight: 700; }
+        .promo-card.tilda p { font-size: 1.1rem; margin-bottom: 16px; }
+        .promo-card.tilda .price { font-size: 1.8rem; font-weight: 700; color: var(--color-dark); margin-top: auto; }
+
+        .promo-card.mortgage { border-top: 4px solid var(--color-primary); }
+        .promo-card.mortgage h3 { color: var(--color-primary); font-size: 1.6rem; margin-bottom: 8px; font-weight: 700; }
+        .promo-card.mortgage .rate { font-size: 2.8rem; font-weight: 700; color: var(--color-dark); line-height: 1; margin-bottom: 16px; }
+        .promo-card.mortgage .rate span { font-size: 1.2rem; color: var(--color-text-light); font-weight: 400; }
+        .promo-card.mortgage ul li { margin-bottom: 10px; font-size: 0.95rem; position: relative; padding-left: 24px; }
+        .promo-card.mortgage ul li::before { content: '✔'; position: absolute; left: 0; color: var(--color-primary); font-weight: bold; }
+
+        /* ---------- КАРУСЕЛИ ОБЫЧНЫЕ ---------- */
+        .carousel-wrapper {
+            position: relative; border-radius: var(--radius); overflow: hidden;
+            box-shadow: var(--shadow); margin-top: 32px; background: #e8e6e1;
+        }
+        .carousel-track { display: flex; transition: transform 0.5s ease-in-out; }
+        .carousel-slide { min-width: 100%; height: 400px; }
+        
+        /* Уменьшенные и более прозрачные стрелки */
+        .carousel-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 36px; height: 36px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; color: var(--color-dark); z-index: 10;
+            transition: background 0.3s, opacity 0.3s;
+            backdrop-filter: blur(4px); 
+        }
+        .carousel-btn:hover { background: rgba(255, 255, 255, 0.6); }
+        .carousel-btn.prev { left: 12px; }
+        .carousel-btn.next { right: 12px; }
+
+        /* Уменьшенные и прозрачные точки */
+        .carousel-dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; z-index: 10; }
+        .dot {
+            width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3);
+            cursor: pointer; transition: background var(--transition), transform var(--transition);
+        }
+        .dot.active { background: rgba(255, 255, 255, 0.9); transform: scale(1.3); }
+
+        /* ---------- ПОЧЕМУ СТОИТ ВЫБРАТЬ ---------- */
+        .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+        .about-list { margin-bottom: 24px; }
+        .about-list li { position: relative; padding-left: 28px; margin-bottom: 12px; font-size: 1.05rem; color: var(--color-text-light); }
+        .about-list li::before { content: '✔'; position: absolute; left: 0; top: 2px; color: var(--color-primary); font-weight: bold; }
+        
+        /* ---------- РАЗВИТИЕ ---------- */
+        .infra-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
+        .infra-item { background: var(--color-bg); padding: 20px; border-radius: var(--radius); display: flex; gap: 16px; align-items: flex-start; }
+        .infra-icon { color: var(--color-primary); font-size: 1.4rem; line-height: 1; }
+        .infra-text { font-size: 0.95rem; color: var(--color-text); font-weight: 500; }
+
+        /* ---------- ПРОЕКТЫ (КАРУСЕЛЬ В КАЖДОЙ КАРТОЧКЕ) ---------- */
+        .houses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
+        .house-card { background: var(--color-white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform var(--transition); display: flex; flex-direction: column; }
+        .house-card:hover { transform: translateY(-6px); }
+        
+        .house-carousel { position: relative; height: 240px; width: 100%; background: #e8e6e1; overflow: hidden; }
+        .house-track { display: flex; transition: transform 0.4s ease; height: 100%; }
+        .house-slide { min-width: 100%; height: 100%; }
+        
+        .house-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 26px; height: 26px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; color: var(--color-dark); z-index: 10;
+            transition: background 0.2s;
+        }
+        .house-btn:hover { background: rgba(255, 255, 255, 0.7); }
+        .house-btn.prev { left: 8px; }
+        .house-btn.next { right: 8px; }
+
+        .house-body { padding: 24px; display: flex; flex-direction: column; flex-grow: 1; }
+        .house-body h3 { font-size: 1.2rem; font-weight: 600; color: var(--color-dark); margin-bottom: 8px; }
+        .house-body p { font-size: 0.9rem; color: var(--color-text-light); line-height: 1.6; }
+
+        /* ---------- ПЛАН ПОСЕЛКА ---------- */
+        .plan-section { padding-top: 0; }
+        .plan-image-wrapper { width: 100%; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); position: relative; }
+        .plan-image-wrapper .photo-placeholder { aspect-ratio: 16 / 9; min-height: 400px; }
+
+        /* ---------- КОНТАКТЫ / ФОРМА ---------- */
+        .contacts-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+        .contact-info h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.6rem; font-weight: 700; color: var(--color-dark); margin-bottom: 24px; }
+        .contact-item { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 20px; }
+        .contact-item-icon { width: 40px; height: 40px; border-radius: 10px; background: rgba(44, 94, 58, 0.08); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 1.1rem; }
+        .contact-item-text { font-size: 0.95rem; color: var(--color-text); line-height: 1.5; }
+        .contact-item-text a:hover { color: var(--color-primary); }
+
+        .form-card { background: var(--color-white); border-radius: var(--radius); padding: 40px 36px; box-shadow: var(--shadow); }
+        .form-card h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.5rem; font-weight: 700; color: var(--color-dark); margin-bottom: 8px; }
+        .form-card > p { font-size: 0.9rem; color: var(--color-text-light); margin-bottom: 28px; }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--color-text); margin-bottom: 6px; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 14px 16px; font-family: inherit; font-size: 0.95rem;
+            border: 1.5px solid #e0ddd7; border-radius: 8px; background: var(--color-bg);
+            transition: border-color var(--transition); outline: none;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--color-primary); }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+
+        .checkbox-group { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 24px; }
+        .checkbox-group input[type="checkbox"] { width: 18px; height: 18px; margin-top: 3px; flex-shrink: 0; accent-color: var(--color-primary); cursor: pointer; }
+        .checkbox-group label { font-size: 0.8rem; color: var(--color-text-light); line-height: 1.5; cursor: pointer; }
+        .checkbox-group label a { color: var(--color-primary); text-decoration: underline; }
+
+        .form-card .btn { width: 100%; }
+        .form-success { display: none; background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 8px; padding: 20px 24px; color: #2e7d32; font-size: 0.95rem; text-align: center; margin-top: 20px; }
+        .form-success.show { display: block; }
+
+        /* ---------- ПОДВАЛ ---------- */
+        .footer { background: var(--color-dark); color: rgba(255, 255, 255, 0.6); padding: 40px 0; font-size: 0.85rem; }
+        .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+        .footer a:hover { color: var(--color-accent); }
+
+        /* ---------- КНОПКА ВВЕРХ (Органичная) ---------- */
+        .scroll-top-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(44, 94, 58, 0.7); /* Полупрозрачный зеленый */
+            color: var(--color-white);
+            border: none; font-size: 1.1rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            opacity: 0; visibility: hidden; transform: translateY(20px);
+            transition: all 0.3s ease; z-index: 999;
+            backdrop-filter: blur(4px);
+        }
+        .scroll-top-btn.show { opacity: 1; visibility: visible; transform: translateY(0); }
+        .scroll-top-btn:hover { background: var(--color-primary); transform: translateY(-3px); }
+
+        /* ---------- АДАПТИВ ---------- */
+        @media (max-width: 992px) {
+            .about-grid, .contacts-wrapper, .promo-grid { grid-template-columns: 1fr; }
+            .carousel-slide { height: 300px; }
+        }
+        @media (max-width: 768px) {
+            .nav-list, .header-contacts { display: none; }
+            .burger { display: flex; }
+            .section { padding: 64px 0; }
+            .form-card { padding: 28px 20px; }
+            .hero { min-height: 80vh; }
+            .infra-list { grid-template-columns: 1fr; }
+            .plan-image-wrapper .photo-placeholder { min-height: 250px; }
+        }
+
+        .nav-list.active {
+            display: flex; flex-direction: column; position: absolute; top: 80px; left: 0; right: 0;
+            background: rgba(26, 31, 28, 0.97); padding: 24px; gap: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ========== УМНАЯ ШАПКА ========== -->
+    <header class="header" id="mainHeader">
+        <div class="container header-inner">
+            <a href="#" class="logo">
+                <img src="https://static3.tildacdn.com/tild3437-3932-4365-a639-356466356131/noroot.png" alt="Логотип КП Гармония">
+            </a>
+            <nav>
+                <ul class="nav-list" id="navList">
+                    <li><a href="#promo" class="nav-link">Акции</a></li>
+                    <li><a href="#about" class="nav-link">О посёлке</a></li>
+                    <li><a href="#infrastructure" class="nav-link">Развитие</a></li>
+                    <li><a href="#houses" class="nav-link">Проекты</a></li>
+                    <li><a href="#plan" class="nav-link">План</a></li>
+                    <li><a href="#contacts" class="nav-link">Контакты</a></li>
+                </ul>
+            </nav>
+            <div class="header-contacts">
+                <div class="header-phone">
+                    <a href="tel:+74822452002">+7 (4822) 45-20-02</a><br>
+                    <a href="tel:+79201700101">+7 (920) 170-01-01</a>
+                </div>
+                <a href="https://vk.com/club230207476" target="_blank" rel="noopener" class="social-link" aria-label="ВКонтакте">
+                    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M50 100c27.614 0 50-22.386 50-50S77.614 0 50 0 0 22.386 0 50s22.386 50 50 50ZM25 34c.406 19.488 10.15 31.2 27.233 31.2h.968V54.05c6.278.625 11.024 5.216 12.93 11.15H75c-2.436-8.87-8.838-13.773-12.836-15.647C66.162 47.242 71.783 41.62 75 34H60.5c-1.5 5.5-5 9-9.5 9V34H25Z"/>
+                    </svg>
+                </a>
+            </div>
+            <button class="burger" id="burgerBtn" aria-label="Меню">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ========== HERO ========== -->
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-badge">Коттеджный посёлок закрытого типа</span>
+            <h1 class="hero-title">Добро пожаловать<br>в «Гармонию»</h1>
+            <p class="hero-text">
+                Ищете идеальное место для жизни? Уникальная возможность приобрести земельные участки и дома в новом поселке в селе Бурашево.
+            </p>
+            <div class="hero-actions">
+                <a href="#contacts" class="btn">Записаться на экскурсию</a>
+                <a href="#promo" class="btn btn-outline">Смотреть акции</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== АКЦИИ ========== -->
+    <section class="section" id="promo">
+        <div class="container">
+            <!-- Заголовок блока акций -->
+            <h2 class="section-title" style="text-align: center; margin-bottom: 48px;">Акции</h2>
+            
+            <div class="promo-grid">
+                
+                <div class="promo-card tilda">
+                    <div class="promo-media" id="promo-carousel">
+                        <div class="promo-carousel-track">
+                            <div class="promo-carousel-slide photo-placeholder"><img src="images/promo-house-1.jpg" alt="Фото 1" onerror="this.style.display='none'"></div>
+                            <div class="promo-carousel-slide photo-placeholder"><img src="images/promo-house-2.jpg" alt="Фото 2" onerror="this.style.display='none'"></div>
+                            <div class="promo-carousel-slide photo-placeholder"><img src="images/promo-house-3.jpg" alt="Фото 3" onerror="this.style.display='none'"></div>
+                        </div>
+                        <button class="carousel-btn prev" onclick="movePromoCarousel(-1)">&#10094;</button>
+                        <button class="carousel-btn next" onclick="movePromoCarousel(1)">&#10095;</button>
+                    </div>
+                    <div class="promo-card-body">
+                      <!--  <h3>!!! АКЦИЯ !!!</h3> -->
+                        <p><strong>Лучшее предложение в этом году !!!!!</strong></p>
+                        <p>Дом 122 м2 на участке 10 соток напротив Бурашевской школы.</p>
+                        <p>Успей купить!!!</p>
+                        <div class="price">9 900 000 ₽</div>
+                    </div>
+                </div>
+
+                <div class="promo-card mortgage">
+                    <div class="promo-media photo-placeholder">
+                        <img class="mortgage-img" src="images/mortgage.jpg" alt="Семейная ипотека" onerror="this.style.display='none'">
+                    </div>
+                    <div class="promo-card-body">
+                        <h3>Семейная ипотека для ИЖС</h3>
+                        <div class="rate">6% <span>на весь срок 30 лет</span></div>
+                        <ul>
+                            <li>Первоначальный взнос — от 20,1%</li>
+                            <li>Срок — до 30 лет (максимально сниженный платеж!)</li>
+                            <li>Сумма — до 6, 8 или 10 млн рублей</li>
+                            <li>Можно использовать материнский капитал</li>
+                        </ul>
+                        <p style="margin-top: 16px; font-weight: 500;">Дом по договору подряда — построим под ваши пожелания.</p>
+                        <p style="margin-top: 12px; color: var(--color-danger); font-weight: 600; font-size: 0.9rem;">⚠️ 14 декабря — крайний срок заключения сделки!</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ПОЧЕМУ СТОИТ ВЫБРАТЬ ========== -->
+    <section class="section bg-white" id="about">
+        <div class="container">
+            <div class="about-grid">
+                <div>
+                    <h2 class="section-title">Почему стоит выбрать наш посёлок?</h2>
+                    <ul class="about-list">
+                        <li><strong>Уникальное расположение:</strong> живописные виды и чистый воздух.</li>
+                        <li><strong>Развитая инфраструктура:</strong> школа, детские сады, магазины, парки — всё в шаговой доступности.</li>
+                        <li><strong>Современные технологии:</strong> высокое качество и энергоэффективность.</li>
+                    </ul>
+                    <h3 style="margin-top: 32px; margin-bottom: 16px; font-size: 1.2rem; color: var(--color-dark);">Преимущества покупки:</h3>
+                    <ul class="about-list">
+                        <li>Индивидуальные проекты домов на любой вкус.</li>
+                        <li>Гибкие условия оплаты.</li>
+                        <li>Помощь в оформлении льготной ипотеки.</li>
+                    </ul>
+                </div>
+                
+                <div class="carousel-wrapper" id="carousel-about">
+                    <div class="carousel-track">
+                        <div class="carousel-slide photo-placeholder"><img src="images/about-1.jpg" alt="Фото 1" onerror="this.style.display='none'"></div>
+                        <div class="carousel-slide photo-placeholder"><img src="images/about-2.jpg" alt="Фото 2" onerror="this.style.display='none'"></div>
+                        <div class="carousel-slide photo-placeholder"><img src="images/about-3.jpg" alt="Фото 3" onerror="this.style.display='none'"></div>
+                        <div class="carousel-slide photo-placeholder"><img src="images/about-4.jpg" alt="Фото 4" onerror="this.style.display='none'"></div>
+                    </div>
+                    <button class="carousel-btn prev">&#10094;</button>
+                    <button class="carousel-btn next">&#10095;</button>
+                    <div class="carousel-dots"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== РАЗВИТИЕ ========== -->
+    <section class="section" id="infrastructure">
+        <div class="container">
+            <h2 class="section-title">Динамичное развитие</h2>
+            <p class="section-subtitle">Одно из главных преимуществ нашего поселка. В поселке предусмотрено:</p>
+            
+            <div class="infra-list">
+                <div class="infra-item"><div class="infra-icon">✔</div><div class="infra-text">Создание системы уличного освещения</div></div>
+                <div class="infra-item"><div class="infra-icon">✔</div><div class="infra-text">Контроль за приватностью (КПП и видеонаблюдение)</div></div>
+                <div class="infra-item"><div class="infra-icon">✔</div><div class="infra-text">Строительство дорог с твердым покрытием</div></div>
+                <div class="infra-item"><div class="infra-icon">✔</div><div class="infra-text">Проведение централизованного водоснабжения</div></div>
+                <div class="infra-item"><div class="infra-icon">✔</div><div class="infra-text">Строительство магазина, детских и спортивных площадок</div></div>
+                <div class="infra-item"><div class="infra-icon">✔</div><div class="infra-text">Осуществление комплексного озеленения территории</div></div>
+            </div>
+
+            <div class="carousel-wrapper" id="carousel-infra" style="margin-top: 48px;">
+                <div class="carousel-track">
+                    <div class="carousel-slide photo-placeholder"><img src="images/infra-1.jpg" alt="Фото 1" onerror="this.style.display='none'"></div>
+                    <div class="carousel-slide photo-placeholder"><img src="images/infra-2.jpg" alt="Фото 2" onerror="this.style.display='none'"></div>
+                    <div class="carousel-slide photo-placeholder"><img src="images/infra-3.jpg" alt="Фото 3" onerror="this.style.display='none'"></div>
+                    <div class="carousel-slide photo-placeholder"><img src="images/infra-4.jpg" alt="Фото 4" onerror="this.style.display='none'"></div>
+                </div>
+                <button class="carousel-btn prev">&#10094;</button>
+                <button class="carousel-btn next">&#10095;</button>
+                <div class="carousel-dots"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ПРОЕКТЫ ========== -->
+    <section class="section bg-white" id="houses">
+        <div class="container">
+            <h2 class="section-title">Проекты домов</h2>
+            <p class="section-subtitle">Одноэтажные и двухэтажные дома из качественных всесезонных материалов.</p>
+            
+            <div class="houses-grid">
+                <article class="house-card">
+                    <div class="house-carousel">
+                        <div class="house-track">
+                            <div class="house-slide photo-placeholder"><img src="images/house-72-1.jpg" alt="Проект 72 м² - фото 1" onerror="this.style.display='none'"></div>
+                            <div class="house-slide photo-placeholder"><img src="images/house-72-2.jpg" alt="Проект 72 м² - фото 2" onerror="this.style.display='none'"></div>
+                        </div>
+                        <button class="house-btn prev">&#10094;</button>
+                        <button class="house-btn next">&#10095;</button>
+                    </div>
+                    <div class="house-body">
+                        <h3>Проект 72 м²</h3>
+                        <p>Одноэтажный дом с крыльцом. Две спальни, санузел и уютная кухня-гостиная.</p>
+                    </div>
+                </article>
+
+                <article class="house-card">
+                    <div class="house-carousel">
+                        <div class="house-track">
+                            <div class="house-slide photo-placeholder"><img src="images/house-118-1.jpg" alt="Проект 118 м² - фото 1" onerror="this.style.display='none'"></div>
+                            <div class="house-slide photo-placeholder"><img src="images/house-118-2.jpg" alt="Проект 118 м² - фото 2" onerror="this.style.display='none'"></div>
+                        </div>
+                        <button class="house-btn prev">&#10094;</button>
+                        <button class="house-btn next">&#10095;</button>
+                    </div>
+                    <div class="house-body">
+                        <h3>Проект 118 м²</h3>
+                        <p>Одноэтажный дом с террасой. Три спальни, два санузла и просторная кухня.</p>
+                    </div>
+                </article>
+
+                <article class="house-card">
+                    <div class="house-carousel">
+                        <div class="house-track">
+                            <div class="house-slide photo-placeholder"><img src="images/house-86-1.jpg" alt="Проект 86 м² - фото 1" onerror="this.style.display='none'"></div>
+                            <div class="house-slide photo-placeholder"><img src="images/house-86-2.jpg" alt="Проект 86 м² - фото 2" onerror="this.style.display='none'"></div>
+                        </div>
+                        <button class="house-btn prev">&#10094;</button>
+                        <button class="house-btn next">&#10095;</button>
+                    </div>
+                    <div class="house-body">
+                        <h3>Проект 86 м²</h3>
+                        <p>Одноэтажный дом с крыльцом. Три спальни, два санузла и кухня-гостиная.</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ПЛАН ПОСЕЛКА ========== -->
+    <section class="section plan-section" id="plan">
+        <div class="container">
+            <h2 class="section-title" style="text-align: center; margin-bottom: 40px;">План поселка</h2>
+            <div class="plan-image-wrapper">
+                <div class="photo-placeholder">
+                    <img src="images/plan.jpg" alt="Генеральный план поселка" onerror="this.style.display='none'">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== КОНТАКТЫ И ФОРМА ========== -->
+    <section class="section bg-white" id="contacts">
+        <div class="container">
+            <div class="contacts-wrapper">
+                <div class="contact-info">
+                    <h3>Свяжитесь с нами</h3>
+                    <p style="margin-bottom: 24px; color: var(--color-text-light);">Не упустите шанс стать частью нашего дружного сообщества!</p>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">📍</div>
+                        <div class="contact-item-text">Тверская обл., с. Бурашево,<br>ул. Успенская, д. 1А</div>
+                    </div>
+                    <div class="contact-item">
+                        <div class="contact-item-icon">📞</div>
+                        <div class="contact-item-text">
+                            <a href="tel:+74822452002">+7 (4822) 45-20-02</a><br>
+                            <a href="tel:+79201700101">+7 (920) 170-01-01</a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <h3>Записаться на экскурсию</h3>
+                    <p>Заполните форму, и мы свяжемся с вами.</p>
+
+                    <form id="contactForm" action="https://formsubmit.co/ВАШ_EMAIL@ДОМЕН.РФ" method="POST">
+                        <input type="hidden" name="_subject" value="Новая заявка с сайта Гармония">
+                        <input type="hidden" name="_captcha" value="false">
+                        <input type="hidden" name="_template" value="table">
+                        <input type="text" name="_honey" style="display:none">
+
+                        <div class="form-group">
+                            <label for="name">Ваше имя</label>
+                            <input type="text" id="name" name="name" placeholder="Иван" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Телефон</label>
+                            <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" required>
+                        </div>
+                        <!-- Добавлено поле для Email -->
+                        <div class="form-group">
+                            <label for="email">Ваш Email</label>
+                            <input type="email" id="email" name="email" placeholder="example@mail.ru" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">Комментарий</label>
+                            <textarea id="message" name="message" placeholder="Удобное время для звонка"></textarea>
+                        </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="agreement" name="agreement" required>
+                            <label for="agreement">
+                                Я согласен с <a href="/terms" target="_blank">пользовательским соглашением</a>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn" id="submitBtn">Отправить заявку</button>
+                    </form>
+
+                    <div class="form-success" id="formSuccess">
+                        ✅ Спасибо! Ваша заявка отправлена.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========== ПОДВАЛ ========== -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>© 2025 КП «Гармония». Все права защищены.</div>
+            <div>
+                <a href="/terms">Пользовательское соглашение</a> ·
+                <a href="#">Политика конфиденциальности</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Кнопка вверх -->
+    <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Наверх">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+    </button>
+
+    <script>
+        // --- Мобильное меню ---
+        const burger = document.getElementById('burgerBtn');
+        const navList = document.getElementById('navList');
+
+        burger.addEventListener('click', () => {
+            navList.classList.toggle('active');
+            burger.classList.toggle('active');
+        });
+
+        navList.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navList.classList.remove('active');
+                burger.classList.remove('active');
+            });
+        });
+
+        // --- Умная шапка ---
+        const header = document.getElementById('mainHeader');
+        let lastScrollTop = 0;
+
+        window.addEventListener('scroll', () => {
+            let scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+            if (scrollTop > lastScrollTop && scrollTop > 100) {
+                header.classList.add('header-hidden');
+            } else {
+                header.classList.remove('header-hidden');
+            }
+            lastScrollTop = scrollTop;
+
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            if (scrollTop > 500) {
+                scrollTopBtn.classList.add('show');
+            } else {
+                scrollTopBtn.classList.remove('show');
+            }
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (e.clientY < 50) {
+                header.classList.remove('header-hidden');
+            }
+        });
+
+        document.getElementById('scrollTopBtn').addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // --- Отправка формы ---
+        const form = document.getElementById('contactForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const formSuccess = document.getElementById('formSuccess');
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            try {
+                const formData = new FormData(form);
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: formData,
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (response.ok) {
+                    form.style.display = 'none';
+                    formSuccess.classList.add('show');
+                    form.reset();
+                } else {
+                    alert('Ошибка при отправке. Проверьте настройки FormSubmit.');
+                }
+            } catch (error) {
+                alert('Не удалось отправить заявку. Проверьте интернет.');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Отправить заявку';
+            }
+        });
+
+        // --- Основные карусели ---
+        function initCarousel(containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            
+            const track = container.querySelector('.carousel-track');
+            const slides = container.querySelectorAll('.carousel-slide');
+            const dotsContainer = container.querySelector('.carousel-dots');
+            const prevBtn = container.querySelector('.carousel-btn.prev');
+            const nextBtn = container.querySelector('.carousel-btn.next');
+            let currentIndex = 0;
+            let interval;
+
+            slides.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.classList.add('dot');
+                if (i === 0) dot.classList.add('active');
+                dot.addEventListener('click', () => goToSlide(i));
+                dotsContainer.appendChild(dot);
+            });
+            const dots = container.querySelectorAll('.dot');
+
+            function updateSlide() {
+                track.style.transform = `translateX(-${currentIndex * 100}%)`;
+                dots.forEach((dot, i) => dot.classList.toggle('active', i === currentIndex));
+            }
+
+            function goToSlide(index) {
+                currentIndex = index;
+                updateSlide();
+                resetInterval();
+            }
+
+            function nextSlide() {
+                currentIndex = (currentIndex + 1) % slides.length;
+                updateSlide();
+            }
+
+            function prevSlide() {
+                currentIndex = (currentIndex - 1 + slides.length) % slides.length;
+                updateSlide();
+            }
+
+            nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
+            prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
+
+            function startInterval() { interval = setInterval(nextSlide, 5000); }
+            function resetInterval() { clearInterval(interval); startInterval(); }
+
+            container.addEventListener('mouseenter', () => clearInterval(interval));
+            container.addEventListener('mouseleave', startInterval);
+
+            startInterval();
+        }
+
+        initCarousel('carousel-about');
+        initCarousel('carousel-infra');
+
+        // --- Мини-карусель для акции ---
+        let promoIndex = 0;
+        const promoSlides = document.querySelectorAll('#promo-carousel .promo-carousel-slide');
+        const promoTrack = document.querySelector('#promo-carousel .promo-carousel-track');
+
+        function movePromoCarousel(direction) {
+            promoIndex = (promoIndex + direction + promoSlides.length) % promoSlides.length;
+            promoTrack.style.transform = `translateX(-${promoIndex * 100}%)`;
+        }
+
+        // --- Мини-карусели для проектов домов ---
+        const houseCarousels = document.querySelectorAll('.house-carousel');
+        
+        houseCarousels.forEach(carousel => {
+            const track = carousel.querySelector('.house-track');
+            const prevBtn = carousel.querySelector('.house-btn.prev');
+            const nextBtn = carousel.querySelector('.house-btn.next');
+            let index = 0;
+            const slidesCount = carousel.querySelectorAll('.house-slide').length;
+
+            function updateHouseSlide() {
+                track.style.transform = `translateX(-${index * 100}%)`;
+            }
+
+            nextBtn.addEventListener('click', () => {
+                index = (index + 1) % slidesCount;
+                updateHouseSlide();
+            });
+
+            prevBtn.addEventListener('click', () => {
+                index = (index - 1 + slidesCount) % slidesCount;
+                updateHouseSlide();
+            });
+        });
+    </script>
+</body>
+</html>
