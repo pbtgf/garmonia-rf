@@ -145,10 +145,7 @@
         }
         .promo-card:hover { transform: translateY(-5px); }
         
-        /* Одинаковая высота фото для акций */
-        .promo-media {
-            position: relative; height: 220px; width: 100%; background: #e8e6e1; overflow: hidden;
-        }
+        .promo-media { position: relative; height: 220px; width: 100%; background: #e8e6e1; overflow: hidden; }
         .promo-carousel-track { display: flex; transition: transform 0.4s ease; height: 100%; }
         .promo-carousel-slide { min-width: 100%; height: 100%; }
         .mortgage-img { width: 100%; height: 100%; }
@@ -175,7 +172,6 @@
         .carousel-track { display: flex; transition: transform 0.5s ease-in-out; }
         .carousel-slide { min-width: 100%; height: 400px; }
         
-        /* Уменьшенные и более прозрачные стрелки */
         .carousel-btn {
             position: absolute; top: 50%; transform: translateY(-50%);
             width: 36px; height: 36px; border-radius: 50%;
@@ -189,7 +185,6 @@
         .carousel-btn.prev { left: 12px; }
         .carousel-btn.next { right: 12px; }
 
-        /* Уменьшенные и прозрачные точки */
         .carousel-dots { position: absolute; bottom: 12px; left: 0; right: 0; display: flex; justify-content: center; gap: 6px; z-index: 10; }
         .dot {
             width: 6px; height: 6px; border-radius: 50%; background: rgba(255,255,255,0.3);
@@ -275,11 +270,11 @@
         .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
         .footer a:hover { color: var(--color-accent); }
 
-        /* ---------- КНОПКА ВВЕРХ (Органичная) ---------- */
+        /* ---------- КНОПКА ВВЕРХ ---------- */
         .scroll-top-btn {
             position: fixed; bottom: 30px; right: 30px;
             width: 40px; height: 40px; border-radius: 50%;
-            background: rgba(44, 94, 58, 0.7); /* Полупрозрачный зеленый */
+            background: rgba(44, 94, 58, 0.7);
             color: var(--color-white);
             border: none; font-size: 1.1rem; cursor: pointer;
             display: flex; align-items: center; justify-content: center;
@@ -365,7 +360,6 @@
     <!-- ========== АКЦИИ ========== -->
     <section class="section" id="promo">
         <div class="container">
-            <!-- Заголовок блока акций -->
             <h2 class="section-title" style="text-align: center; margin-bottom: 48px;">Акции</h2>
             
             <div class="promo-grid">
@@ -381,7 +375,7 @@
                         <button class="carousel-btn next" onclick="movePromoCarousel(1)">&#10095;</button>
                     </div>
                     <div class="promo-card-body">
-                      <!--  <h3>!!! АКЦИЯ !!!</h3> -->
+                        <h3>!!! АКЦИЯ !!!</h3>
                         <p><strong>Лучшее предложение в этом году !!!!!</strong></p>
                         <p>Дом 122 м2 на участке 10 соток напротив Бурашевской школы.</p>
                         <p>Успей купить!!!</p>
@@ -565,11 +559,15 @@
                     <h3>Записаться на экскурсию</h3>
                     <p>Заполните форму, и мы свяжемся с вами.</p>
 
+                    <!-- ВАШ EMAIL УЖЕ ВСТАВЛЕН СЮДА -->
                     <form id="contactForm" action="https://formsubmit.co/89581933323k25@gmail.com" method="POST">
                         <input type="hidden" name="_subject" value="Новая заявка с сайта Гармония">
                         <input type="hidden" name="_captcha" value="false">
                         <input type="hidden" name="_template" value="table">
                         <input type="text" name="_honey" style="display:none">
+                        
+                        <!-- ЗАМЕНИТЕ ССЫЛКУ НИЖЕ НА РЕАЛЬНЫЙ АДРЕС ВАШЕЙ СТРАНИЦЫ НА GITHUB -->
+                        <input type="hidden" name="_url" value="https://pbgtf.github.io/ваша-страница.html">
 
                         <div class="form-group">
                             <label for="name">Ваше имя</label>
@@ -579,7 +577,6 @@
                             <label for="phone">Телефон</label>
                             <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" required>
                         </div>
-                        <!-- Добавлено поле для Email -->
                         <div class="form-group">
                             <label for="email">Ваш Email</label>
                             <input type="email" id="email" name="email" placeholder="example@mail.ru" required>
@@ -618,7 +615,6 @@
         </div>
     </footer>
 
-    <!-- Кнопка вверх -->
     <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Наверх">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
     </button>
@@ -672,7 +668,7 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
         });
 
-        // --- Отправка формы ---
+        // --- Отправка формы (ИСПРАВЛЕННЫЙ КОД) ---
         const form = document.getElementById('contactForm');
         const submitBtn = document.getElementById('submitBtn');
         const formSuccess = document.getElementById('formSuccess');
@@ -687,18 +683,26 @@
                 const response = await fetch(form.action, {
                     method: 'POST',
                     body: formData,
-                    headers: { 'Accept': 'application/json' }
+                    headers: { 'Accept': 'application/json' },
+                    referrerPolicy: 'origin' // Важное исправление для браузеров
                 });
 
-                if (response.ok) {
+                // Получаем ответ от FormSubmit для отладки
+                const result = await response.json();
+                console.log('Ответ от FormSubmit:', result);
+
+                // FormSubmit возвращает строку "true" при успехе
+                if (response.ok && result.success === "true") {
                     form.style.display = 'none';
                     formSuccess.classList.add('show');
                     form.reset();
                 } else {
-                    alert('Ошибка при отправке. Проверьте настройки FormSubmit.');
+                    console.error('Ошибка FormSubmit:', result);
+                    alert('Ошибка: ' + (result.message || 'Проверьте консоль (F12).'));
                 }
             } catch (error) {
-                alert('Не удалось отправить заявку. Проверьте интернет.');
+                console.error('Сетевая ошибка:', error);
+                alert('Не удалось отправить. Проверьте консоль (F12).');
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Отправить заявку';
