@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проект дома — КП «Гармония»</title>
+    <link rel="icon" href="images/logo.jpg" type="image/jpeg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Базовые стили и шапка (единые с главной) */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --color-primary: #2c5e3a; --color-primary-light: #3d7a4f; --color-accent: #c8a45c;
+            --color-dark: #1a1f1c; --color-text: #2e332f; --color-text-light: #6b726c;
+            --color-bg: #f7f5f2; --color-white: #ffffff; --radius: 16px;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.08); --transition: 0.3s ease;
+        }
+        body { font-family: 'Inter', sans-serif; color: var(--color-text); background-color: var(--color-bg); line-height: 1.6; -webkit-font-smoothing: antialiased; padding-top: 100px; }
+        img { display: block; max-width: 100%; height: auto; }
+        a { color: inherit; text-decoration: none; }
+        ul { list-style: none; }
+        .container { width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+        /* Шапка */
+        .header { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; background: rgba(44, 94, 58, 0.35); border-bottom: 1px solid rgba(255, 255, 255, 0.15); backdrop-filter: blur(15px); box-shadow: 0 4px 20px rgba(0,0,0,0.05); transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), background 0.3s ease; }
+        .header:hover { background: rgba(44, 94, 58, 0.85); }
+        .header-inner { display: flex; align-items: center; justify-content: space-between; height: 80px; }
+        .logo img { height: 52px; width: 52px; object-fit: cover; border-radius: 50%; }
+        .nav-list { display: flex; gap: 36px; }
+        .nav-link { color: var(--color-white); font-size: 0.9rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; transition: color var(--transition); text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .nav-link:hover { color: var(--color-accent); }
+        .header-contacts { display: flex; align-items: center; gap: 24px; }
+        .header-phone { color: var(--color-white); font-weight: 600; font-size: 0.95rem; text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .header-phone a:hover { color: var(--color-accent); }
+        .social-link img { width: 28px; height: 28px; object-fit: contain; transition: transform var(--transition); filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3)); }
+        .social-link:hover img { transform: scale(1.1); }
+        .burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; background: none; border: none; padding: 8px; }
+        .burger span { display: block; width: 26px; height: 2px; background: var(--color-white); border-radius: 2px; transition: var(--transition); }
+
+        /* Контент дома */
+        .house-page { display: none; animation: fadeIn 0.4s ease; }
+        .house-page.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--color-primary);
+            font-weight: 600;
+            margin-bottom: 24px;
+            transition: color 0.3s;
+        }
+        .back-link:hover { color: var(--color-accent); }
+
+        .house-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(2rem, 4vw, 3rem);
+            color: var(--color-dark);
+            margin-bottom: 12px;
+        }
+        
+        .house-specs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+        .spec-badge {
+            background: var(--color-white);
+            padding: 8px 16px;
+            border-radius: 50px;
+            box-shadow: var(--shadow);
+            font-size: 0.95rem;
+            color: var(--color-text);
+        }
+        .spec-badge strong { color: var(--color-primary); }
+
+        .house-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            background: var(--color-white);
+            padding: 40px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+        }
+
+        .house-info p {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 20px;
+        }
+        
+        .price-box {
+            margin-top: 32px;
+            padding-top: 24px;
+            border-top: 1px solid #eee;
+        }
+        .price-box .price-label { font-size: 0.9rem; color: var(--color-text-light); text-transform: uppercase; letter-spacing: 1px; }
+        .price-box .price-value { font-size: 2.2rem; font-weight: 700; color: var(--color-primary); margin-top: 4px; }
+
+        .btn { display: inline-block; padding: 14px 36px; background-color: var(--color-accent); color: var(--color-dark); font-weight: 600; font-size: 0.95rem; border: none; border-radius: 50px; cursor: pointer; transition: background var(--transition), transform var(--transition); text-align: center; margin-top: 24px; }
+        .btn:hover { background-color: #b8924a; transform: translateY(-2px); }
+
+        /* ========== ГАЛЕРЕЯ (КАРУСЕЛЬ) ========== */
+        .house-gallery-wrapper {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            height: 400px; /* Фиксированная высота для красоты */
+            background: #e8e6e1;
+        }
+        
+        .house-gallery-track {
+            display: flex;
+            transition: transform 0.4s ease;
+            height: 100%;
+        }
+        
+        .gallery-slide {
+            min-width: 100%;
+            height: 100%;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .gallery-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s;
+        }
+
+        .gallery-slide img:hover {
+            transform: scale(1.02);
+        }
+
+        /* Заглушки внутри слайдера */
+        .gallery-slide .photo-placeholder {
+            position: absolute;
+            inset: 0;
+            min-height: 100%;
+            border-radius: 0;
+            background-color: #e8e6e1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .gallery-slide .photo-placeholder::after {
+            content: "📷 Место для фото\A (images/...)";
+            white-space: pre;
+            font-weight: 500;
+            color: #8a8781;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+        .gallery-slide .photo-placeholder img {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%; object-fit: cover;
+            z-index: 2;
+        }
+
+        /* Кнопки и точки в галерее */
+        .gallery-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 40px; height: 40px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.4); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1rem; color: var(--color-dark); z-index: 10;
+            transition: background 0.3s;
+            backdrop-filter: blur(4px);
+        }
+        .gallery-btn:hover { background: rgba(255, 255, 255, 0.9); }
+        .gallery-btn.prev { left: 16px; }
+        .gallery-btn.next { right: 16px; }
+
+        .gallery-dots {
+            position: absolute; bottom: 16px; left: 0; right: 0;
+            display: flex; justify-content: center; gap: 8px; z-index: 10;
+        }
+        .gallery-dot {
+            width: 8px; height: 8px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.5); cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+        .gallery-dot.active { background: #fff; transform: scale(1.3); }
+
+        /* Подвал */
+        .footer { background: var(--color-dark); color: rgba(255, 255, 255, 0.6); padding: 40px 0; font-size: 0.85rem; width: 100%; margin-top: 60px; }
+        .footer-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+        .footer a:hover { color: var(--color-accent); }
+
+        /* ========== МОДАЛЬНОЕ ОКНО (ПОЛНОЭКРАННЫЙ ПРОСМОТР) ========== */
+        .modal {
+            display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.95); align-items: center; justify-content: center;
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal.show { display: flex; opacity: 1; }
+        
+        .modal-content {
+            max-width: 90%; max-height: 90%; object-fit: contain; border-radius: 4px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.5); transform: scale(0.95); transition: transform 0.3s ease;
+        }
+        .modal.show .modal-content { transform: scale(1); }
+        
+        .close-modal {
+            position: absolute; top: 20px; right: 30px; color: white; font-size: 40px;
+            font-weight: bold; cursor: pointer; transition: color 0.3s; z-index: 10000;
+        }
+        .close-modal:hover { color: var(--color-accent); }
+
+        /* Стрелки в модальном окне */
+        .modal-btn {
+            position: absolute; top: 50%; transform: translateY(-50%);
+            width: 50px; height: 50px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2); border: none; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; color: #fff; z-index: 10001;
+            transition: background 0.3s;
+        }
+        .modal-btn:hover { background: rgba(255, 255, 255, 0.5); }
+        .modal-btn.prev { left: 20px; }
+        .modal-btn.next { right: 20px; }
+
+        /* АДАПТИВ */
+        @media (max-width: 992px) {
+            .house-content { grid-template-columns: 1fr; padding: 24px; }
+            .house-gallery-wrapper { height: 350px; }
+        }
+        @media (max-width: 768px) {
+            .nav-list, .header-contacts { display: none; }
+            .burger { display: flex; }
+            body { padding-top: 90px; }
+            .header-inner { height: 70px; }
+            .price-box .price-value { font-size: 1.8rem; }
+            
+            .house-gallery-wrapper { height: 250px; }
+            .modal-btn { width: 40px; height: 40px; font-size: 1.2rem; }
+            .modal-btn.prev { left: 10px; }
+            .modal-btn.next { right: 10px; }
+            .close-modal { top: 10px; right: 20px; font-size: 35px; }
+        }
+        
+        .nav-list.active { display: flex; flex-direction: column; position: absolute; top: 80px; left: 0; right: 0; background: rgba(26, 31, 28, 0.97); padding: 24px; gap: 20px; box-shadow: 0 10px 15px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка -->
+    <header class="header" id="mainHeader">
+        <div class="container header-inner">
+            <a href="index.html" class="logo"><img src="images/logo.jpg" alt="Логотип"></a>
+            <nav>
+                <ul class="nav-list" id="navList">
+                    <li><a href="index.html#promo" class="nav-link">Акции</a></li>
+                    <li><a href="index.html#about" class="nav-link">О посёлке</a></li>
+                    <li><a href="index.html#infrastructure" class="nav-link">Развитие</a></li>
+                    <li><a href="index.html#houses" class="nav-link">Проекты</a></li>
+                    <li><a href="index.html#plan" class="nav-link">План</a></li>
+                    <li><a href="index.html#contacts" class="nav-link">Контакты</a></li>
+                </ul>
+            </nav>
+            <div class="header-contacts">
+                <div class="header-phone"><a href="tel:+74822452002">+7 (4822) 45-20-02</a><br><a href="tel:+79201700101">+7 (920) 170-01-01</a></div>
+                <a href="https://vk.com/club230207476" target="_blank" rel="noopener" class="social-link" aria-label="ВКонтакте"><img src="images/vk.png" alt="ВКонтакте"></a>
+            </div>
+            <button class="burger" id="burgerBtn" aria-label="Меню"><span></span><span></span><span></span></button>
+        </div>
+    </header>
+
+    <!-- Основной контент -->
+    <section class="section">
+        <div class="container">
+            
+            <a href="index.html#houses" class="back-link">← Вернуться к проектам</a>
+
+            <!-- Блок Дома 72 м² -->
+            <div id="house72" class="house-page">
+                <h1 class="house-title">Дом 72 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 72 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 2</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 1</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-72-1.jpg" alt="Дом 72 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-72-2.jpg" alt="Дом 72 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 2 спальни, 1 санузел, уютная кухня-гостиная.</p>
+                        <p>Компактный и уютный одноэтажный дом. Отличный вариант для небольшой семьи или тех, кто ценит практичность и комфорт. В доме предусмотрены две спальни, один санузел и уютная кухня-гостиная.</p>
+                        <p><strong>Особенности:</strong> продуманная планировка, качественные материалы, возможность индивидуальной доработки проекта.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">5 500 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 86 м² -->
+            <div id="house86" class="house-page">
+                <h1 class="house-title">Дом 86 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 86 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 3</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 1</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-86-1.jpg" alt="Дом 86 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-86-2.jpg" alt="Дом 86 м²" onerror="this.style.display='none'"></div>
+                            </div>
+<div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-86-3.jpg" alt="Дом 86 м²" onerror="this.style.display='none'"></div>
+                            </div>
+<div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-86-4.jpg" alt="Дом 86 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> в трех разных планировках.</p>
+                        <p>Одноэтажный дом с просторной кухней-гостиной. Увеличенная площадь делает его отличным выбором для семьи, которая любит проводить время вместе.</p>
+                        <p><strong>Особенности:</strong> большая общая зона, эргономичное пространство, качественная отделка.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">5 900 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 105 м² -->
+            <div id="house105" class="house-page">
+                <h1 class="house-title">Дом 105 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 105 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 2</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 2</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-105-1.jpg" alt="Дом 105 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-105-2.jpg" alt="Дом 105 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 2 спальни, 2 санузла, кухня-гостиная, кабинет.</p>
+                        <p>Просторный одноэтажный дом с двумя спальнями и кабинетом. Просторная кухня-гостиная и два санузла создают комфортные условия для жизни.</p>
+                        <p><strong>Особенности:</strong> кабинет, удобное зонирование, качественные материалы.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">6 800 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 113 м² -->
+            <div id="house113" class="house-page">
+                <h1 class="house-title">Дом 113 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 113 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 3</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 2</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-113-1.jpg" alt="Дом 113 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-113-2.jpg" alt="Дом 113 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 3 спальни, 1 санузел, просторная кухня-гостиная.</p>
+                        <p>Одноэтажный дом с увеличенной площадью. Три спальни и один санузел обеспечивают комфорт для всей семьи. Просторная кухня-гостиная — идеальное место для сбора всей семьи. Дом сдается в теплом контуре без отделки.
+
+Газ до границы участка по программе "Догазификация".
+
+Электричество по границе участка.</p>
+                        <p><strong>Особенности:</strong> большая жилая площадь, эргономичная планировка, высокое качество отделки.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">7 350 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 118 м² -->
+            <div id="house118" class="house-page">
+                <h1 class="house-title">Дом 118 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 118 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 3</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 2</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-118-1.jpg" alt="Дом 118 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-118-2.jpg" alt="Дом 118 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 3 спальни, 2 санузла, терраса.</p>
+                        <p>Просторный дом с террасой. Три спальни и два санузла. Отличный вариант для семьи, которая ценит порядок и организованность.</p>
+                        <p><strong>Особенности:</strong> терраса, удобное расположение комнат. Дом сдается в теплом контуре без отделки.
+
+Газ до границы участка по программе "Догазификация".
+
+Электричество по границе участка.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">7 500 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 122 м² -->
+            <div id="house122" class="house-page">
+                <h1 class="house-title">Дом 122 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 122 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 3</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 2</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-122-1.jpg" alt="Дом 122 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-122-2.jpg" alt="Дом 122 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 3 спальни, 2 санузла, просторная гостиная.</p>
+                        <p>Одноэтажный дом с тремя спальнями и просторной гостиной. Отличное решение для семьи с детьми. Увеличенная площадь позволяет комфортно разместить всех членов семьи.</p>
+                        <p><strong>Особенности:</strong> большая общая зона, эргономичная планировка, качественные материалы.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">7 600 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 127 м² -->
+            <div id="house127" class="house-page">
+                <h1 class="house-title">Дом 127 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 127 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 3</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 2</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-127-1.jpg" alt="Дом 127 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-127-2.jpg" alt="Дом 127 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 3 спальни, 2 санузла, кухня-гостиная, терраса.</p>
+                        <p>Дом с террасой и просторной кухней-гостиной. Идеален для тех, кто ценит комфорт и практичность. Три спальни и два санузла — для большой семьи. Дом сдается в теплом контуре без отделки.
+
+Газ до границы участка по программе "Догазификация".
+
+Электричество по границе участка.</p>
+                        <p><strong>Особенности:</strong> терраса, большая общая зона, продуманная планировка.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">7 700 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 134 м² -->
+            <div id="house134" class="house-page">
+                <h1 class="house-title">Дом 134 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 134 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 3</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 2</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-134-1.jpg" alt="Дом 134 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-134-2.jpg" alt="Дом 134 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 3 спальни, 2 санузла, кухня-гостиная, терраса.</p>
+                        <p>Одноэтажный дом с тремя спальнями и террасой. Отличный выбор для большой семьи. Просторная кухня-гостиная и два санузла обеспечивают комфорт для всех.</p>
+                        <p><strong>Особенности:</strong> 3 спальни, терраса, большая площадь, универсальная планировка.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">8 150 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 137 м² -->
+            <div id="house137" class="house-page">
+                <h1 class="house-title">Дом 137 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 137 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 3</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 2</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-137-1.jpg" alt="Дом 137 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-137-2.jpg" alt="Дом 137 м²" onerror="this.style.display='none'"></div>
+                            </div>
+<div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-137-3.jpg" alt="Дом 137 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 3 спальни, 2 санузла, терраса.</p>
+                        <p>Большой дом с террасой. Идеален для семьи, которая ценит пространство и комфорт. Два санузла решают вопрос утренней очереди.</p>
+                        <p><strong>Особенности:</strong> терраса, 3 спальни, высокий уровень комфорта.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">8 200 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок Дома 140 м² -->
+            <div id="house140" class="house-page">
+                <h1 class="house-title">Дом 140 м²</h1>
+                <div class="house-specs">
+                    <span class="spec-badge"><strong>Площадь:</strong> 140 м²</span>
+                    <span class="spec-badge"><strong>Спальни:</strong> 4</span>
+                    <span class="spec-badge"><strong>Санузлы:</strong> 2</span>
+                </div>
+                <div class="house-content">
+                    <div class="house-gallery-wrapper">
+                        <div class="house-gallery-track">
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-140-1.jpg" alt="Дом 140 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                            <div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-140-2.jpg" alt="Дом 140 м²" onerror="this.style.display='none'"></div>
+                            </div>
+<div class="gallery-slide" onclick="openLightbox(this)">
+                                <div class="photo-placeholder"><img src="images/house-140-3.jpg" alt="Дом 140 м²" onerror="this.style.display='none'"></div>
+                            </div>
+                        </div>
+                        <button class="gallery-btn prev" onclick="event.stopPropagation(); moveMainGallery(this, -1)">&#10094;</button>
+                        <button class="gallery-btn next" onclick="event.stopPropagation(); moveMainGallery(this, 1)">&#10095;</button>
+                        <div class="gallery-dots"></div>
+                    </div>
+                    <div class="house-info">
+                        <p><strong>Планировка:</strong> 4 спальни, 2 санузла, большая гостиная, кухня.</p>
+                        <p>Просторный дом для большой семьи. Четыре спальни и два санузла. Большая гостиная станет центром притяжения для всей семьи.</p>
+                        <p><strong>Особенности:</strong> 4 спальни, увеличенная площадь, продуманное зонирование.</p>
+                        <div class="price-box">
+                            <div class="price-label">Стоимость</div>
+                            <div class="price-value">8 400 000 руб.</div>
+                        </div>
+                        <a href="index.html#contacts" class="btn">Записаться на просмотр</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Блок "Дом не найден" -->
+            <div id="house-not-found" class="house-page" style="text-align: center; padding: 40px;">
+                <h1 class="house-title">Дом не найден</h1>
+                <p style="margin-bottom: 24px;">К сожалению, проект с таким названием не найден. Вернитесь на главную страницу и выберите другой дом.</p>
+                <a href="index.html#houses" class="btn">Вернуться к проектам</a>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <div>© <span id="currentYear">2025</span> КП «Гармония». Все права защищены.</div>
+            <div>
+                <a href="index.html#terms">Пользовательское соглашение</a> ·
+                <a href="index.html#privacy">Политика конфиденциальности</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ФОТО -->
+    <div id="imageModal" class="modal" onclick="closeModal(event)">
+        <span class="close-modal" onclick="closeModal(event)">&times;</span>
+        <button class="modal-btn prev" onclick="event.stopPropagation(); moveModalGallery(-1)">&#10094;</button>
+        <img class="modal-content" id="modalImage">
+        <button class="modal-btn next" onclick="event.stopPropagation(); moveModalGallery(1)">&#10095;</button>
+    </div>
+
+    <script>
+        // --- Автоматический год в подвале ---
+        document.getElementById('currentYear').textContent = new Date().getFullYear();
+
+        // --- Мобильное меню ---
+        const burger = document.getElementById('burgerBtn');
+        const navList = document.getElementById('navList');
+        if (burger && navList) {
+            burger.addEventListener('click', () => {
+                navList.classList.toggle('active');
+            });
+        }
+
+        // --- ЛОГИКА ПОКАЗА НУЖНОГО ДОМА ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const houseId = urlParams.get('id');
+            const allHouses = document.querySelectorAll('.house-page');
+            
+            if (houseId && document.getElementById(houseId)) {
+                allHouses.forEach(house => house.classList.remove('active'));
+                document.getElementById(houseId).classList.add('active');
+                
+                const houseTitle = document.querySelector(`#${houseId} .house-title`).textContent;
+                document.title = `${houseTitle} — КП «Гармония»`;
+            } else {
+                document.getElementById('house-not-found').classList.add('active');
+            }
+        });
+
+        // --- ИНИЦИАЛИЗАЦИЯ ВСЕХ КАРУСЕЛЕЙ (ГАЛЕРЕЙ) ---
+        document.querySelectorAll('.house-gallery-wrapper').forEach(wrapper => {
+            const slides = wrapper.querySelectorAll('.gallery-slide');
+            const dotsContainer = wrapper.querySelector('.gallery-dots');
+            
+            // Создаем точки для каждой карусели
+            slides.forEach((_, i) => {
+                const dot = document.createElement('div');
+                dot.classList.add('gallery-dot');
+                if (i === 0) dot.classList.add('active');
+                dot.onclick = (e) => {
+                    e.stopPropagation();
+                    const track = wrapper.querySelector('.house-gallery-track');
+                    track.style.transform = `translateX(-${i * 100}%)`;
+                    const dots = dotsContainer.querySelectorAll('.gallery-dot');
+                    dots.forEach((d, index) => d.classList.toggle('active', index === i));
+                };
+                dotsContainer.appendChild(dot);
+            });
+        });
+
+        // Функция листания основной карусели
+        window.moveMainGallery = function(btn, dir) {
+            const wrapper = btn.closest('.house-gallery-wrapper');
+            const track = wrapper.querySelector('.house-gallery-track');
+            const dotsContainer = wrapper.querySelector('.gallery-dots');
+            const dots = dotsContainer.querySelectorAll('.gallery-dot');
+            const total = track.children.length;
+
+            let currentIndex = Array.from(dots).findIndex(d => d.classList.contains('active'));
+            currentIndex = (currentIndex + dir + total) % total;
+            
+            track.style.transform = `translateX(-${currentIndex * 100}%)`;
+            dots.forEach((dot, i) => dot.classList.toggle('active', i === currentIndex));
+        }
+
+        // --- МОДАЛЬНОЕ ОКНО (ЛАЙТБОКС) ---
+        const modal = document.getElementById('imageModal');
+        const modalImg = document.getElementById('modalImage');
+        let modalImages = [];
+        let modalIndex = 0;
+
+        window.openLightbox = function(slideElement) {
+            const wrapper = slideElement.closest('.house-gallery-wrapper');
+            const images = wrapper.querySelectorAll('.gallery-slide img');
+            
+            // Собираем все валидные src
+            modalImages = Array.from(images).map(img => img.getAttribute('src')).filter(src => src && !src.includes('undefined'));
+            
+            // Находим индекс кликнутой картинки
+            const imgElement = slideElement.querySelector('img');
+            const clickedSrc = imgElement ? imgElement.getAttribute('src') : '';
+            
+            modalIndex = modalImages.indexOf(clickedSrc);
+            if (modalIndex === -1) modalIndex = 0;
+
+            if (modalImages.length > 0 && modalImages[modalIndex]) {
+                modalImg.src = modalImages[modalIndex];
+                modal.classList.add('show');
+                document.body.style.overflow = 'hidden'; // Блокируем прокрутку страницы
+            }
+        }
+
+        window.moveModalGallery = function(dir) {
+            if (modalImages.length <= 1) return;
+            modalIndex = (modalIndex + dir + modalImages.length) % modalImages.length;
+            modalImg.src = modalImages[modalIndex];
+        }
+
+        window.closeModal = function(event) {
+            // Закрываем, если кликнули по фону или крестику
+            if (event.target === modal || event.target.classList.contains('close-modal')) {
+                modal.classList.remove('show');
+                document.body.style.overflow = ''; // Возвращаем прокрутку
+            }
+        }
+    </script>
+</body>
+</html>
