@@ -247,12 +247,31 @@
         .about-list li { position: relative; padding-left: 28px; margin-bottom: 12px; font-size: 1.05rem; color: var(--color-text-light); }
         .about-list li::before { content: '✔'; position: absolute; left: 0; top: 2px; color: var(--color-primary); font-weight: bold; }
         
-        /* ---------- РАЗВИТИЕ ---------- */
+        /* Формат "Почему стоит выбрать" — квадратнее */
+        #carousel-about .carousel-slide {
+            height: auto;
+            aspect-ratio: 1 / 1;
+            min-height: 300px;
+        }
+        
+        /* ---------- РАЗВИТИЕ (ФОРМАТ 5:4) ---------- */
         .infra-list { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 32px; }
         .infra-item { background: var(--color-bg); padding: 20px; border-radius: var(--radius); display: flex; gap: 16px; align-items: flex-start; }
         .infra-icon { color: var(--color-primary); font-size: 1.4rem; line-height: 1; }
         .infra-text { font-size: 0.95rem; color: var(--color-text); font-weight: 500; }
 
+        /* Блок развития: формат 5:4 */
+        #carousel-infra .carousel-slide {
+            height: auto;
+            aspect-ratio: 5 / 4;
+            min-height: 300px;
+        }
+        #carousel-infra {
+            max-width: 900px; /* Ограничим ширину, чтобы 5:4 не было гигантским на весь экран */
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
         /* ---------- ПРОЕКТЫ ---------- */
         .houses-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 28px; }
         .house-card { background: var(--color-white); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); transition: transform var(--transition); display: flex; flex-direction: column; }
@@ -362,6 +381,9 @@
             #carousel-plan .carousel-slide { height: 450px; }
             .section { padding: 72px 0; }
             .promo-media { height: 280px; } 
+            
+            #carousel-about .carousel-slide { min-height: 250px; }
+            #carousel-infra .carousel-slide { min-height: 250px; }
         }
         
         @media (max-width: 768px) {
@@ -376,6 +398,9 @@
             .hero-actions .btn { width: 100%; }
             .modal-content { max-width: 100%; max-height: 80%; }
             .promo-media { height: 240px; } 
+            
+            #carousel-about .carousel-slide { min-height: 200px; }
+            #carousel-infra .carousel-slide { min-height: 200px; }
         }
 
         .nav-list.active {
@@ -509,6 +534,7 @@
                         <div class="carousel-slide photo-placeholder"><img src="images/about-2.jpg" alt="Фото 2" onerror="this.style.display='none'"></div>
                         <div class="carousel-slide photo-placeholder"><img src="images/about-3.jpg" alt="Фото 3" onerror="this.style.display='none'"></div>
                         <div class="carousel-slide photo-placeholder"><img src="images/about-4.jpg" alt="Фото 4" onerror="this.style.display='none'"></div>
+                        <div class="carousel-slide photo-placeholder"><img src="images/about-5.jpg" alt="Фото 5" onerror="this.style.display='none'"></div>
                     </div>
                     <button class="carousel-btn prev">&#10094;</button>
                     <button class="carousel-btn next">&#10095;</button>
@@ -518,7 +544,7 @@
         </div>
     </section>
 
-    <!-- ========== РАЗВИТИЕ ========== -->
+    <!-- ========== РАЗВИТИЕ (ФОРМАТ 5:4) ========== -->
     <section class="section" id="infrastructure">
         <div class="container">
             <h2 class="section-title">Динамичное развитие</h2>
@@ -533,12 +559,14 @@
                 <div class="infra-item"><div class="infra-icon">✔</div><div class="infra-text">Осуществление комплексного озеленения территории</div></div>
             </div>
 
+            <!-- Теперь карусель в формате 5:4 -->
             <div class="carousel-wrapper" id="carousel-infra" style="margin-top: 48px;">
                 <div class="carousel-track">
                     <div class="carousel-slide photo-placeholder"><img src="images/infra-1.jpg" alt="Фото 1" onerror="this.style.display='none'"></div>
                     <div class="carousel-slide photo-placeholder"><img src="images/infra-2.jpg" alt="Фото 2" onerror="this.style.display='none'"></div>
                     <div class="carousel-slide photo-placeholder"><img src="images/infra-3.jpg" alt="Фото 3" onerror="this.style.display='none'"></div>
                     <div class="carousel-slide photo-placeholder"><img src="images/infra-4.jpg" alt="Фото 4" onerror="this.style.display='none'"></div>
+                    <div class="carousel-slide photo-placeholder"><img src="images/infra-5.jpg" alt="Фото 5" onerror="this.style.display='none'"></div>
                 </div>
                 <button class="carousel-btn prev">&#10094;</button>
                 <button class="carousel-btn next">&#10095;</button>
@@ -792,10 +820,7 @@
 
                     <!-- ФОРМА WEB3FORMS -->
                     <form id="contactForm">
-                        <!-- Скрытый ключ доступа Web3Forms -->
                         <input type="hidden" name="access_key" value="83efaf03-c2dc-4c30-8235-85486d68549e">
-                        
-                        <!-- Поле-ловушка для спам-ботов (должно быть скрыто) -->
                         <input type="checkbox" name="botcheck" style="display:none;">
 
                         <div class="form-group">
