@@ -104,7 +104,7 @@
             justify-content: center;
         }
         .photo-placeholder::after {
-            content: "📷 Место для фото\A (images/...)";
+            content: "📷 Место для фото";
             white-space: pre;
             font-weight: 500;
             color: #8a8781;
@@ -169,9 +169,16 @@
         .hero-text { font-size: clamp(1rem, 2vw, 1.2rem); color: rgba(255, 255, 255, 0.85); max-width: 600px; margin: 0 auto 36px; }
         .hero-actions { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
 
-        /* ---------- СЕКЦИЯ АКЦИЙ ---------- */
-        .promo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+        /* ---------- СЕКЦИЯ АКЦИЙ (ГИБКАЯ СЕТКА) ---------- */
+        .promo-grid { 
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 32px;
+        }
         .promo-card {
+            flex: 1 1 calc(50% - 16px);
+            max-width: 560px;
             background: var(--color-white); border-radius: var(--radius); overflow: hidden;
             box-shadow: var(--shadow); display: flex; flex-direction: column;
             transition: transform var(--transition);
@@ -213,6 +220,12 @@
         .promo-card.mortgage ul li { margin-bottom: 10px; font-size: 0.95rem; position: relative; padding-left: 24px; }
         .promo-card.mortgage ul li::before { content: '✔'; position: absolute; left: 0; color: var(--color-primary); font-weight: bold; }
 
+        /* Если карточка одна — она ограничена по ширине и по центру */
+        .promo-card:only-child {
+            flex: 0 1 100%;
+            max-width: 700px;
+        }
+
         /* ---------- КАРУСЕЛИ ОБЫЧНЫЕ ---------- */
         .carousel-wrapper {
             position: relative; border-radius: var(--radius); overflow: hidden;
@@ -247,7 +260,6 @@
         .about-list li { position: relative; padding-left: 28px; margin-bottom: 12px; font-size: 1.05rem; color: var(--color-text-light); }
         .about-list li::before { content: '✔'; position: absolute; left: 0; top: 2px; color: var(--color-primary); font-weight: bold; }
         
-        /* Формат "Почему стоит выбрать" — квадратнее */
         #carousel-about .carousel-slide {
             height: auto;
             aspect-ratio: 1 / 1;
@@ -260,14 +272,13 @@
         .infra-icon { color: var(--color-primary); font-size: 1.4rem; line-height: 1; }
         .infra-text { font-size: 0.95rem; color: var(--color-text); font-weight: 500; }
 
-        /* Блок развития: формат 5:4 */
         #carousel-infra .carousel-slide {
             height: auto;
             aspect-ratio: 5 / 4;
             min-height: 300px;
         }
         #carousel-infra {
-            max-width: 900px; /* Ограничим ширину, чтобы 5:4 не было гигантским на весь экран */
+            max-width: 900px;
             margin-left: auto;
             margin-right: auto;
         }
@@ -315,7 +326,6 @@
             color: var(--color-white); 
         }
 
-        /* Скрытые проекты */
         #extra-projects { display: none; margin-top: 28px; animation: fadeIn 0.5s ease; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 
@@ -376,7 +386,7 @@
 
         /* ---------- АДАПТИВ ---------- */
         @media (max-width: 992px) {
-            .about-grid, .contacts-wrapper, .promo-grid { grid-template-columns: 1fr; }
+            .about-grid, .contacts-wrapper { grid-template-columns: 1fr; }
             .carousel-slide { height: 350px; }
             #carousel-plan .carousel-slide { height: 450px; }
             .section { padding: 72px 0; }
@@ -401,12 +411,71 @@
             
             #carousel-about .carousel-slide { min-height: 200px; }
             #carousel-infra .carousel-slide { min-height: 200px; }
+
+            /* Стили для мобильного меню с контактами */
+            .nav-list.active {
+                display: flex; flex-direction: column; position: absolute; top: 80px; left: 0; right: 0;
+                background: rgba(26, 31, 28, 0.97); padding: 24px; gap: 20px;
+                box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+                z-index: 999;
+            }
+            
+            .nav-link {
+                font-size: 1.1rem;
+                padding: 8px 0;
+                border-bottom: 1px solid rgba(255,255,255,0.1);
+            }
+            .nav-link:last-child {
+                border-bottom: none;
+            }
+
+            .mobile-contacts {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                margin-top: 16px;
+                padding-top: 16px;
+                border-top: 1px solid rgba(255,255,255,0.2);
+            }
+            .mobile-contacts a {
+                color: var(--color-white);
+                font-size: 1rem;
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+            .mobile-contacts a:hover {
+                color: var(--color-accent);
+            }
+            .mobile-contacts .vk-btn {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                background: #0077FF;
+                color: white;
+                padding: 10px 20px;
+                border-radius: 50px;
+                text-decoration: none;
+                font-weight: 600;
+                margin-top: 8px;
+                width: fit-content;
+            }
+            .mobile-contacts .vk-btn img {
+                width: 20px;
+                height: 20px;
+            }
+
+            /* На мобильных акции всегда в одну колонку */
+            .promo-card {
+                flex: 1 1 100%;
+                max-width: 100%;
+            }
         }
 
-        .nav-list.active {
-            display: flex; flex-direction: column; position: absolute; top: 80px; left: 0; right: 0;
-            background: rgba(26, 31, 28, 0.97); padding: 24px; gap: 20px;
-            box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+        /* Скрываем мобильные контакты на десктопе */
+        .mobile-contacts {
+            display: none;
         }
     </style>
 </head>
@@ -426,6 +495,15 @@
                     <li><a href="#houses" class="nav-link">Проекты</a></li>
                     <li><a href="#plan" class="nav-link">План</a></li>
                     <li><a href="#contacts" class="nav-link">Контакты</a></li>
+                    
+                    <!-- Мобильные контакты (видны только в бургер-меню) -->
+                    <li class="mobile-contacts">
+                        <a href="tel:+74822452002">📞 +7 (4822) 45-20-02</a>
+                        <a href="tel:+79201700101">📞 +7 (920) 170-01-01</a>
+                        <a href="https://vk.com/club230207476" target="_blank" class="vk-btn">
+                            <img src="images/vk.png" alt=""> Мы во ВКонтакте
+                        </a>
+                    </li>
                 </ul>
             </nav>
             <div class="header-contacts">
@@ -464,6 +542,7 @@
             <h2 class="section-title" style="text-align: center; margin-bottom: 48px;">Акции</h2>
             
             <div class="promo-grid">
+                <!-- Акция 1: Тильда -->
                 <div class="promo-card tilda">
                     <div class="promo-media" id="promo-carousel">
                         <div class="promo-carousel-track">
@@ -488,7 +567,8 @@
                     </div>
                 </div>
 
-                <div class="promo-card mortgage">
+                <!-- Акция 2: Ипотека -->
+               <!--  <div class="promo-card mortgage">
                     <div class="promo-media photo-placeholder">
                         <img class="mortgage-img" src="images/mortgage.jpg" alt="Семейная ипотека" onerror="this.style.display='none'">
                     </div>
@@ -504,7 +584,7 @@
                         <p style="margin-top: 16px; font-weight: 500;">Дом по договору подряда — построим под ваши пожелания.</p>
                         <p style="margin-top: 12px; color: var(--color-danger); font-weight: 600; font-size: 0.9rem;">⚠️ 14 декабря — крайний срок заключения сделки!</p>
                     </div>
-                </div>
+                </div>-->
             </div>
         </div>
     </section>
@@ -544,7 +624,7 @@
         </div>
     </section>
 
-    <!-- ========== РАЗВИТИЕ (ФОРМАТ 5:4) ========== -->
+    <!-- ========== РАЗВИТИЕ ========== -->
     <section class="section" id="infrastructure">
         <div class="container">
             <h2 class="section-title">Динамичное развитие</h2>
@@ -559,7 +639,6 @@
                 <div class="infra-item"><div class="infra-icon">✔</div><div class="infra-text">Осуществление комплексного озеленения территории</div></div>
             </div>
 
-            <!-- Теперь карусель в формате 5:4 -->
             <div class="carousel-wrapper" id="carousel-infra" style="margin-top: 48px;">
                 <div class="carousel-track">
                     <div class="carousel-slide photo-placeholder"><img src="images/infra-1.jpg" alt="Фото 1" onerror="this.style.display='none'"></div>
@@ -637,7 +716,7 @@
                 </article>
             </div>
 
-            <!-- Скрытые 7 домов (включая 122 и 140) -->
+            <!-- Скрытые проекты -->
             <div id="extra-projects" class="houses-grid">
                 <article class="house-card">
                     <div class="house-carousel">
@@ -818,7 +897,6 @@
                     <h3>Записаться на экскурсию</h3>
                     <p>Заполните форму, и мы свяжемся с вами.</p>
 
-                    <!-- ФОРМА WEB3FORMS -->
                     <form id="contactForm">
                         <input type="hidden" name="access_key" value="83efaf03-c2dc-4c30-8235-85486d68549e">
                         <input type="checkbox" name="botcheck" style="display:none;">
@@ -863,8 +941,7 @@
         <div class="container footer-inner">
             <div>© <span id="currentYear">2025</span> КП «Гармония». Все права защищены.</div>
             <div>
-                <a href="terms.pdf">Пользовательское соглашение</a> 
-             <!--   <a href="#">Политика конфиденциальности</a>-->
+                <a href="terms.pdf" target="_blank">Пользовательское соглашение</a>
             </div>
         </div>
     </footer>
@@ -893,10 +970,13 @@
             burger.classList.toggle('active');
         });
 
+        // Закрываем меню при клике на ссылки, но НЕ на блок mobile-contacts
         navList.querySelectorAll('a').forEach(link => {
-            link.addEventListener('click', () => {
-                navList.classList.remove('active');
-                burger.classList.remove('active');
+            link.addEventListener('click', (e) => {
+                if (!link.closest('.mobile-contacts')) {
+                    navList.classList.remove('active');
+                    burger.classList.remove('active');
+                }
             });
         });
 
